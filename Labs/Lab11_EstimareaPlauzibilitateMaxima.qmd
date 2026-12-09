@@ -1,0 +1,369 @@
+---
+title: "Estimarea de plauzibilitate maximă"
+subtitle: "Laboratorul 11, DEPI"
+
+format:
+  html:
+    html-math-method: katex
+  pdf: default
+  ipynb: default
+
+toc: true
+number-depth: 2
+number-sections: true
+
+jupyter: python3
+execute:
+  freeze: true
+  eval: false
+
+---
+
+# Obiectiv
+
+Construirea și reprezentarea grafică a funcțiilor de plauzibilitate pentru un parametru necunoscut,
+găsirea estimatului de plauzibilitate maximă manual, cu un cursor interactiv, și apoi printr-o
+căutare pe grilă în Matlab, precum și legătura cu regula distanței minime pentru zgomot gaussian.
+
+# Aspecte teoretice
+
+## Estimarea
+
+La detecție (Laboratoarele 6–9) am ales între câteva ipoteze $H_0$, $H_1$, ...
+La **estimare**, necunoscuta este un **parametru** $\Theta$ care poate lua orice valoare
+dintr-un interval: un nivel de tensiune, o amplitudine, o frecvență etc.
+
+Observăm eșantioane afectate de zgomot $\mathbf{r} = [r_1, r_2, \dots, r_N]$, care depind de
+$\Theta$, și calculăm pe baza lor un **estimat** $\hat{\Theta}$.
+
+## Funcția de plauzibilitate
+
+**Plauzibilitatea** unei valori candidat $\Theta$, date fiind observațiile $\mathbf{r}$,
+este densitatea de probabilitate de a obține $\mathbf{r}$ dacă valoarea adevărată ar fi $\Theta$:
+
+$$
+L(\Theta \mid \mathbf{r}) = w(\mathbf{r} \mid \Theta).
+$$
+
+Este aceeași funcție ca în Laboratorul 6, unde am comparat $w(r\mid H_0)$ și $w(r\mid H_1)$.
+Diferența este felul în care o citim: observațiile $\mathbf{r}$ sunt **fixe** (le-am
+măsurat), iar variabila este valoarea candidat $\Theta$.
+
+Estimatul de **plauzibilitate maximă** (*Maximum Likelihood*, ML) este valoarea candidat cu cea mai mare plauzibilitate:
+
+$$
+\hat{\Theta}_{ML} = \arg\max_{\Theta} L(\Theta \mid \mathbf{r}).
+$$
+
+În Laboratorul 6 am ales cea mai mare dintre două plauzibilități. Aici o alegem pe cea mai mare
+dintre o infinitate.
+
+### Un eșantion în zgomot gaussian
+
+Să presupunem că un senzor măsoară un nivel constant necunoscut $A$, cu zgomot gaussian aditiv
+$\mathcal{N}(0, \sigma^2)$, unde $\sigma$ este cunoscut:
+
+$$
+r = A + n.
+$$
+
+Dat fiind $A$, eșantionul $r$ provine dintr-o distribuție normală cu media $A$ și deviația standard $\sigma$, deci
+densitatea sa de probabilitate este:
+
+$$
+L(A \mid r) = w(r \mid A) = \frac{1}{\sigma\sqrt{2\pi}}
+\exp\left[-\frac{(r-A)^2}{2\sigma^2}\right].
+$$
+
+Într-o problemă de estimare cunoaștem $r$ (măsurătoarea) și $\sigma$, dar nu și $A$.
+De aceea numim această mărime **plauzibilitatea** lui $A$, dată fiind observația $r$,
+$L(A \mid r)$.
+
+### Mai multe eșantioane independente în zgomot gaussian
+
+Pentru $N$ eșantioane independente $r_i = s_\Theta[i] + n_i$, densitatea de probabilitate comună este
+**produsul** densităților individuale:
+
+$$
+L(\Theta \mid \mathbf{r}) = \prod_{i=1}^{N} \frac{1}{\sigma\sqrt{2\pi}}
+\exp\left[-\frac{(r_i - s_\Theta[i])^2}{2\sigma^2}\right],
+$$
+
+unde $s_\Theta[i]$ este semnalul fără zgomot pentru valoarea candidat $\Theta$.
+Pentru un nivel constant, $s_A[i] = A$ pentru orice $i$.
+
+### Logaritmul plauzibilității și distanța
+
+Estimarea de plauzibilitate maximă caută valoarea candidat $\Theta$ care maximizează $L(\Theta \mid \mathbf{r})$.
+
+Funcția logaritm nu schimbă poziția maximului,
+prin urmare putem aplica $\ln()$ plauzibilității și putem căuta în schimb maximul **logaritmului plauzibilității**.
+Acesta transformă produsul într-o sumă, mai ușor de calculat și de reprezentat grafic:
+
+$$
+\ln L(\Theta \mid \mathbf{r}) = -N \ln\left(\sigma\sqrt{2\pi}\right)
+- \frac{1}{2\sigma^2} \underbrace{\sum_{i=1}^{N} \left(r_i - s_\Theta[i]\right)^2}_{D(\Theta)}.
+$$
+
+$D(\Theta)$ este **pătratul distanței euclidiene** dintre observații și semnalul candidat.
+
+Primul termen nu depinde de $\Theta$; prin urmare, pentru a maximiza logaritmul plauzibilității
+trebuie să minimizăm pătratul distanței $D(\Theta)$:
+
+$$
+\hat{\Theta}_{ML} = \arg\max_{\Theta} L(\Theta \mid \mathbf{r})
+= \arg\min_{\Theta} D(\Theta).
+$$
+
+**Estimarea ML în zgomot gaussian = alegerea valorii lui $\Theta$ care minimizează pătratul distanței euclidiene dintre observații și semnalul candidat.**
+
+### Cum arată în practică
+
+Prin urmare, în practică, atunci când zgomotul este gaussian, procedăm astfel.
+
+Avem doi vectori:
+
+- vectorul valorilor observate $\mathbf{r}$, care este dat;
+- vectorul valorilor candidat $\mathbf{s}_\Theta$, care conține valorile semnalului original dacă nu ar exista zgomot.
+  Aceste valori depind de $\Theta$.
+
+Scriem expresia pătratului distanței
+
+$$ D = (s_\Theta[1] - r_1)^2 + (s_\Theta[2] - r_2)^2 + \dots + (s_\Theta[N] - r_N)^2, $$
+
+care este o expresie ce depinde de $\Theta$.
+
+Apoi o derivăm în raport cu $\Theta$, egalăm derivata cu zero și rezolvăm ecuația în $\Theta$.
+Rezultatul este estimatul ML $\hat{\Theta}_{ML}$.
+
+
+### Alte distribuții
+
+Pentru distribuții care nu sunt gaussiene, nu folosim pătratul distanței.
+
+Maximizăm în continuare plauzibilitatea $L(\Theta \mid \mathbf{r})$, care depinde acum de distribuția zgomotului.
+De exemplu, dacă un nivel constant $A$ este măsurat cu **zgomot uniform** $\mathcal{U}[-c, c]$,
+cu $c$ cunoscut, fiecare eșantion $r_i = A + n_i$ este uniform în intervalul $[A - c, A + c]$, iar densitatea sa de probabilitate este (Laboratorul 2):
+
+$$
+w(r_i \mid A) =
+\begin{cases}
+\frac{1}{2c}, & A - c \le r_i \le A + c \\
+0, & \text{în rest.}
+\end{cases}
+$$
+
+Plauzibilitatea este din nou produsul densităților de probabilitate ale tuturor eșantioanelor.
+
+## Găsirea estimatului ML în Matlab: căutarea pe grilă
+
+O metodă simplă de a găsi numeric $\hat{\Theta}_{ML}$ este **căutarea pe grilă** (*grid search*):
+
+1. Se alege un vector de valori candidat (grila).
+2. Se calculează plauzibilitatea (sau distanța) pentru fiecare candidat.
+3. Se alege candidatul cu cea mai mare plauzibilitate (sau cu cea mai mică distanță).
+
+```matlab
+theta_values = 0:0.01:6;            % valorile candidat, cu pasul 0.01
+L = zeros(size(theta_values));      % câte o valoare a plauzibilității pentru fiecare candidat
+D = zeros(size(theta_values));      % câte o valoare a distanței pentru fiecare candidat
+for k = 1:numel(theta_values)
+    theta = theta_values(k);        % valoarea candidat
+    L(k) = ...                      % plauzibilitatea candidatului theta
+    D(k) = ...                      % pătratul distanței euclidiene pentru candidatul theta
+end
+[Lmax, kmax] = max(L);              % cea mai mare valoare și poziția ei în vector
+theta_ML = theta_values(kmax);      % candidatul de la acea poziție
+% SAU
+[Dmin, kmin] = min(D);              % cea mai mică valoare și poziția ei în vector
+theta_ML = theta_values(kmin);      % candidatul de la acea poziție
+```
+
+Rezultatul este precis doar până la pasul grilei.
+
+Funcții utile:
+
+```matlab
+prod(v)       % produsul tuturor elementelor lui v
+```
+
+Pentru a plasa un impuls `p` cu o întârziere de `tau` eșantioane într-un semnal de lungime `N`
+(indicii eșantioanelor sunt $n = 0, 1, \dots, N-1$, iar indicii Matlab încep de la 1):
+
+```matlab
+s = zeros(1, N);
+s(tau+1 : tau+numel(p)) = p;   % impulsul începe la n = tau
+```
+
+## Pagina interactivă: căutarea manuală
+
+Înaintea căutării pe grilă, Exercițiile 1–4 încep cu pagina interactivă
+`Lab11_PlauzibilitateInteractiv.html`, aflată lângă această fișă de laborator. Deschideți-o într-un browser web.
+
+Fiecare filă arată eșantioanele și semnalul candidat pentru valoarea aleasă cu un cursor
+și afișează plauzibilitatea, logaritmul plauzibilității și pătratul distanței corespunzătoare.
+Dedesubt, grafice mici arată densitatea de probabilitate gaussiană a unor eșantioane individuale, centrată pe valoarea candidat.
+Mișcați cursorul, citiți valorile și folosiți **Înregistrează** pentru a păstra valorile încercate.
+Pagina nu arată întreaga curbă a plauzibilității: găsirea maximului ei este sarcina voastră.
+
+## Rezumat: funcții și notații pe care trebuie să le cunoașteți
+
+<style>
+table td, table th { border-bottom: 1px solid #ddd; }
+</style>
+
+| Semnătură sau notație | Exemplu | Descriere |
+|---|---|---|
+| $L(\Theta \mid \mathbf{r}) = w(\mathbf{r} \mid \Theta)$ | $L(A \mid r)$ | Plauzibilitatea: densitatea de probabilitate a observațiilor, ca funcție de valoarea candidat |
+| $\hat{\Theta}_{ML} = \arg\max_\Theta L(\Theta \mid \mathbf{r})$ | $\hat{A}_{ML}$ | Estimatul ML: candidatul cu cea mai mare plauzibilitate |
+| $D(\Theta) = \sum_i (r_i - s_\Theta[i])^2$ | `sum((r - A).^2)` | Pătratul distanței; în zgomot gaussian, ML = $D$ minim |
+| `prod(v)` | `prod(w)` | Produsul tuturor elementelor; plauzibilitatea unor eșantioane independente |
+| `theta_values = a:step:b` | `A = 0:0.01:6` | Grila de valori candidat |
+| `[m, k] = max(L)`, `theta_values(k)` | `A(kmax)` | Cea mai mare valoare, poziția ei și candidatul corespunzător |
+| `[m, k] = min(D)` | `[Dmin, kmin] = min(D)` | Cea mai mică valoare și poziția ei |
+| `s(tau+1:tau+numel(p)) = p` | `s = zeros(1,60); s(24:32) = p` | Plasarea unui impuls cu întârzierea `tau` într-un semnal nul |
+
+```{=latex}
+\newpage
+```
+
+# Exerciții
+
+
+1. **Estimarea unui nivel constant.**
+
+   Un senzor măsoară un nivel constant necunoscut $A$, dar valoarea este afectată
+   de zgomot gaussian cu media zero și deviația standard $\sigma = 1$.
+   Efectuăm trei măsurători și observăm valorile:
+
+   ```matlab
+   r = [3.4 2.3 3.9];
+   ```
+
+   a. Estimați o valoare rezonabilă pentru $\hat{A}_{ML}$, doar privind eșantioanele.
+
+   b. **Manual.** În pagina HTML interactivă, fila *Exercițiul 1*, mișcați cursorul pentru $A$.
+      Găsiți manual valoarea candidat $A$ care dă cea mai mare plauzibilitate $L(A \mid \mathbf{r})$.
+      Este aceasta și valoarea cu cea mai mică valoare a lui $D(A)$?
+
+   c. **Căutare pe grilă.** În Matlab, folosiți căutarea pe grilă cu candidații `A = 0:0.01:6`.
+      Pentru fiecare valoare, calculați pătratul distanței $D(A)$ și plauzibilitatea $L(A \mid \mathbf{r})$
+      și memorați-le în doi vectori, `D` și `L`.
+
+      Apoi reprezentați grafic vectorul `D` și vectorul `L`.
+
+   d. Găsiți minimul lui $D(A)$ (sau maximul lui $L(A \mid \mathbf{r})$)
+      și afișați-l. Acesta este estimatul $\hat{A}_{ML}$.
+
+   e. Pe hârtie, scrieți $D(A)$, egalați $\frac{dD}{dA} = 0$ și rezolvați ecuația în $A$. Obțineți același $\hat{A}_{ML}$?
+
+   f. Comparați $\hat{A}_{ML}$ cu `mean(r)`. Sunt egale? De ce?
+
+   g. Repetați punctul c cu $\sigma = 0.5$ și $\sigma = 2$. Se schimbă $\hat{A}_{ML}$?
+      Ce se schimbă la curba $L(A \mid \mathbf{r})$?
+
+2. **Un semnal liniar.**
+
+   Un semnal depinde de un parametru necunoscut $A$ prin $s_A(t) = 2A + t + 1$
+   și este afectat de zgomot gaussian cu media zero și deviația standard $\sigma = 1$.
+
+   Efectuăm trei măsurători, la momentele $t = 0, 1, 2$, și observăm valorile $r = [4.3, 4.6, 6.4]$:
+
+   ```matlab
+   t = [0 1 2];
+   r = [4.3 4.6 6.4];
+   ```
+
+   a. **Manual.** În pagina interactivă, fila *Exercițiul 2*, mișcați cursorul pentru $A$
+      și găsiți valoarea cu cea mai mare plauzibilitate.
+
+   b. **Căutare pe grilă.** În Matlab, folosiți căutarea pe grilă cu candidații `A = 0:0.01:4`.
+      Pentru fiecare valoare, calculați pătratul distanței $D(A)$ și plauzibilitatea $L(A \mid \mathbf{r})$
+      și memorați-le în doi vectori, `D` și `L`.
+
+      Apoi reprezentați grafic vectorul `D` și vectorul `L`.
+
+   c. Găsiți $\hat{A}_{ML}$ și afișați valoarea. Este egală cu `mean(r)`?
+
+   d. Pe hârtie, scrieți $D(A)$, egalați $\frac{dD}{dA} = 0$ și rezolvați ecuația în $A$.
+      Verificați formula cu rezultatul de la punctul c.
+
+3. **Întârzierea unui impuls.**
+
+   Un impuls cunoscut $\mathbf{p} = [1, 2, 3, 4, 5, 4, 3, 2, 1]$ este transmis și ajunge
+   după o întârziere necunoscută de $\tau$ eșantioane. Receptorul înregistrează $N = 60$ de eșantioane
+   afectate de zgomot gaussian. Semnalul candidat $s_\tau[n]$ este impulsul care începe la $n = \tau$,
+   cu valoarea zero în rest.
+
+   a. Generați semnalul adevărat `s` cu $\tau = 23$ și reprezentați-l grafic.
+      Indiciu: generați 60 de zerouri, apoi plasați impulsul la momentul 23: `s(24:32) = p`.
+
+      De acum înainte, considerați că **$\tau$ este necunoscut**.
+
+   b. Generați semnalul recepționat `r`, adăugând la `s` zgomot gaussian cu media zero și $\sigma = 1.5$, și reprezentați-l grafic.
+
+   c. **Manual.** În pagina interactivă, fila *Exercițiul 3*, mișcați cursorul pentru $\tau$
+      și căutați întârzierea cu cel mai mic $D(\tau)$.
+
+   d. **Căutare pe grilă.** În Matlab, efectuați o căutare pe grilă cu candidații `tau = 0:51`.
+      Pentru fiecare candidat, construiți impulsul întârziat $s_\tau$ și calculați $D$,
+      pătratul distanței dintre eșantioanele recepționate `r` și semnalul candidat $s_\tau$.
+
+      Reprezentați grafic vectorul $D$ și estimați $\hat{\tau}_{ML}$.
+
+   e. Repetați cu $\sigma = 3$ și $\sigma = 5$, de mai multe ori pentru fiecare.
+      Cât de des este $\hat{\tau}_{ML}$ exact 23? Cât de departe de 23 este atunci când este greșit?
+
+4. **Frecvența unei sinusoide.**
+
+   Recepționăm un semnal sinusoidal cu amplitudinea cunoscută $A = 4$ și frecvența necunoscută $f$, afectat de zgomot gaussian.
+   $$ r[n] = 4 \sin(2\pi f n) + \text{zgomot}. $$
+
+   Preluăm $N = 100$ de eșantioane, cu $n = 0, 1, \dots, N-1$.
+   Eșantioanele măsurate sunt memorate în vectorul $\mathbf{r} = [r[0], r[1], \dots, r[N-1]]$.
+
+   Estimați frecvența $\hat{f}_{ML}$ folosind metoda ML.
+
+   a. Alegeți frecvența $f = 0.02$ și generați semnalul corespunzător fără zgomot $s_f[n] = 4 \sin(2\pi f n)$,
+      cu $n = 0, 1, \dots, N-1$. Reprezentați grafic semnalul fără zgomot.
+
+      De acum înainte, considerați că **$f$ este necunoscut**. Amplitudinea 4 este cunoscută.
+
+   b. Adăugați zgomot gaussian cu media zero și $\sigma^2 = 2$ pentru a obține eșantioanele recepționate `r`.
+      Reprezentați grafic eșantioanele recepționate.
+
+   c. **Manual.** În pagina interactivă, fila *Exercițiul 4*, mișcați cursorul pentru $f$
+      și căutați valoarea $f$ cu cel mai mic $D(f)$. Pagina își generează propriile eșantioane cu zgomot,
+      deci valorile ei diferă puțin de vectorul vostru din Matlab.
+
+   d. **Căutare pe grilă.** Găsiți estimatul ML $\hat{f}_{ML}$ prin căutare pe grilă, cu candidații `f = 0:0.0005:0.05`,
+      ca în exercițiile anterioare.
+
+5. **Când ML nu este o distanță: zgomot uniform.**
+
+   Un senzor măsoară un nivel constant necunoscut $A$, cu zgomot uniform $\mathcal{U}[-1, 1]$.
+   Efectuăm cinci măsurători:
+
+   ```matlab
+   r = [2.6 3.4 2.9 3.7 3.1];
+   ```
+
+   a. Pe hârtie, scrieți densitatea de probabilitate $w(r_i \mid A)$ a unui eșantion și plauzibilitatea $L(A \mid \mathbf{r})$.
+      Pentru ce valori ale lui $A$ este $L(A \mid \mathbf{r})$ diferită de zero? Ce valoare are acolo?
+
+   b. Pentru candidații `A = 0:0.01:6`, calculați și reprezentați grafic $L(A \mid \mathbf{r})$.
+      Indiciu: o condiție precum `abs(r - A) <= 1` dă 0 sau 1 pentru fiecare eșantion și poate fi folosită într-un produs (Laboratorul 1).
+
+   c. Este estimatul ML unic? Găsiți intervalul de valori cu cea mai mare plauzibilitate
+      și comparați capetele lui cu `max(r) - 1` și `min(r) + 1`. Se află `mean(r)` în acest interval?
+      Ce valoare returnează `max()`?
+
+   d. Se poate găsi $\hat{A}_{ML}$ egalând cu 0 derivata lui $L(A \mid \mathbf{r})$? Explicați folosind graficul.
+
+# Întrebări finale
+
+1. Înlocuiți un eșantion din Exercițiul 1 cu $r_3 = 30$ (o eroare a senzorului). Ce
+   se întâmplă cu $\hat{A}_{ML}$? Mai este potrivit modelul cu zgomot gaussian?
+
+2. În Exercițiul 4, să presupunem că nu cunoaștem nici amplitudinea $A$.
+   De ce am avea nevoie pentru a estima atât $A$, cât și $f$? Câte evaluări ale plauzibilității ar necesita o căutare pe grilă, dacă folosim 1001 candidați pentru fiecare parametru?

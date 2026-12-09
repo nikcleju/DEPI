@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plauzibilitatea: căutare manuală</title>
+<meta name="claude:search" content="Pagină interactivă pentru un laborator despre estimarea de plauzibilitate maximă. Cu un cursor se alege o valoare candidat a parametrului și se citesc plauzibilitatea, logaritmul plauzibilității și pătratul distanței pentru eșantioane fixe afectate de zgomot, cu grafice mici ale densității de probabilitate gaussiene pentru eșantioane individuale. Patru file: un nivel constant, un semnal liniar, întârzierea unui impuls și frecvența unei sinusoide cu zgomot. Un tabel mic reține valorile încercate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a lab bench instrument, calm and exact
+   IDEA a measuring instrument: a plot screen and a digital readout you tune with a knob
+   PICTURE the live plot of samples and the candidate signal, with the density of single samples below
+   COLOUR pale pink ground, ink, teal for the candidate, claret for the measured samples
+   TYPE Libre Franklin 800 titles + Libre Franklin text
+   LAYOUT laptop: plots two thirds, slider and readout one third; phone: title, plots, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff6f3,#271e1a);--ink:light-dark(#1a1817,#f4ebe7);--mute:light-dark(#6b5f5a,#b3a49d);--rule:light-dark(#e8c9c0,#43342e);--teal:light-dark(#0d7680,#3fb6c0);--claret:light-dark(#990f3d,#ff5c8a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.lead{margin:0;color:var(--mute);max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--panel)}
+nav a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#pane{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+.task{grid-column:1/-1;margin:0;max-width:78ch}
+.left{display:flex;flex-direction:column;gap:12px}
+.fig{position:relative;min-height:380px;background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fig.mini{min-height:200px}
+svg text{font:14px "Libre Franklin",system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.ctl{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:14px;align-self:start}
+.ctl label{font-weight:600}
+.val{font-size:clamp(28px,3vw,36px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal);margin:0}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.main{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+[hidden]{display:none!important}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-variant-numeric:tabular-nums}
+dt{color:var(--mute)}
+dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+dd.big{font-size:22px;color:var(--claret)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute)}
+.scroll{overflow-x:auto;max-height:240px}
+.note{font-size:14px;color:var(--mute);margin:16px 0 0}
+@media(max-width:900px){#pane{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}.fig.mini{min-height:200px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Plauzibilitatea: căutare manuală</h1>
+<p class="lead">Laboratorul 11, DEPI. Mișcați cursorul pentru a încerca valori candidat, citiți valorile numerice și înregistrați valoarea pe care o considerați cea mai bună. Apoi găsiți valoarea exactă prin căutare pe grilă în Matlab.</p>
+<nav id="tabs"></nav>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section id="pane">
+<p class="task" id="task"></p>
+<div class="left">
+<div class="fig"><svg id="main"></svg></div>
+<div class="minis"><div class="fig mini"><svg id="q1"></svg></div><div class="fig mini"><svg id="q2"></svg></div><div class="fig mini"><svg id="q3"></svg></div></div>
+</div>
+<div class="ctl">
+<label for="th" id="thLabel"></label>
+<div class="val" id="thVal"></div>
+<input type="range" id="th">
+<div class="row"><button id="dn"></button><button id="up"></button><button class="main" id="rec">Înregistrează</button></div>
+<div class="row"><span id="nBox"><label for="nSel">N</label> <select id="nSel"><option>20</option><option selected>100</option><option>500</option></select></span>
+<label for="sg">Zgomot σ</label><select id="sg"></select>
+<button id="newNoise">Zgomot nou</button></div>
+<dl id="out"></dl>
+<div class="scroll"><table><thead><tr><th>N</th><th>σ</th><th id="thHead"></th><th>L</th><th>D</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><button id="clr">Șterge tabelul</button></div>
+</div>
+</section>
+<p class="note">Exercițiile 1 și 2 folosesc datele din fișa de laborator. În Exercițiile 3 și 4 pagina își generează propriile eșantioane cu zgomot, diferite de vectorii voștri din Matlab. Tabelele înregistrate rămân doar în această pagină și se pierd la reîncărcarea ei.</p>
+</div></main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const SQ2PI = Math.sqrt(2 * Math.PI);
+const gauss = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s)) / (s * SQ2PI);
+const SUP = {'-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹'};
+const SUB = ['₁', '₂', '₃'];
+
+/* a value given by its natural logarithm, shown as a × 10^k when small (exact even when the product would underflow) */
+function sciLn(lnv) {
+  if (!isFinite(lnv)) return '0';
+  if (lnv >= Math.log(0.01)) return Math.exp(lnv).toFixed(4);
+  const l10 = lnv / Math.LN10;
+  let k = Math.floor(l10), mant = 10 ** (l10 - k);
+  if (mant >= 9.9995) { mant = 1; k += 1; }
+  return mant.toFixed(3) + ' × 10' + String(k).split('').map(c => SUP[c]).join('');
+}
+const fw = w => sciLn(Math.log(w));
+
+/* seeded Gaussian noise: "Zgomot nou" gives a fresh but repeatable vector */
+function rng(s) { return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+function noise(seed, N) {
+  const u = rng(seed), z = [];
+  for (let k = 0; k < 20; k++) u();  /* the first outputs of this generator are poor for small seeds */
+  for (let n = 0; n < N; n++) z.push(Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u()));
+  return z;
+}
+const PULSE = [1, 2, 3, 4, 5, 4, 3, 2, 1];
+const pulseAt = (tau, n) => (n - tau >= 0 && n - tau < PULSE.length) ? PULSE[n - tau] : 0;
+
+/* the four exercises: data, candidate signal s(theta, t), slider and plot settings */
+const EX = [
+  {name: 'Exercițiul 1: nivel constant', sym: 'A', unit: 'Nivel', min: 0, max: 6, step: 0.05, init: 1.5, dg: 2,
+   sigmas: [['0.5', 0.5], ['1', 1], ['2', 2]], sgi: 1, t: [1, 2, 3], r: [3.4, 2.3, 3.9],
+   xr: [0.5, 3.5], xt: [1, 2, 3], xl: 'indicele eșantionului i', yr: [0, 6], yt: [0, 1, 2, 3, 4, 5, 6],
+   s: (A, t) => A,
+   task: 'Trei măsurători <b>r = [3.4 2.3 3.9]</b> ale unui nivel constant A, cu zgomot gaussian. Linia turcoaz este semnalul candidat s<sub>A</sub>[i] = A; segmentele punctate sunt diferențele r<sub>i</sub> − s<sub>A</sub>[i]. Cele trei grafice mici arată, pentru fiecare eșantion, densitatea de probabilitate w(x | A) centrată pe valoarea candidat și valoarea ei w(r<sub>i</sub> | A) în eșantionul măsurat. L(A | r) este produsul celor trei valori.'},
+  {name: 'Exercițiul 2: semnal liniar', sym: 'A', unit: 'Parametru', min: 0, max: 4, step: 0.05, init: 0.5, dg: 2,
+   sigmas: [['0.5', 0.5], ['1', 1], ['2', 2]], sgi: 1, t: [0, 1, 2], r: [4.3, 4.6, 6.4],
+   xr: [-0.5, 2.5], xt: [0, 1, 2], xl: 'timpul t', yr: [0, 12], yt: [0, 2, 4, 6, 8, 10, 12],
+   s: (A, t) => 2 * A + t + 1,
+   task: 'Trei măsurători <b>r = [4.3 4.6 6.4]</b> la momentele <b>t = [0 1 2]</b> ale semnalului s<sub>A</sub>(t) = 2A + t + 1, cu zgomot gaussian. Linia turcoaz este semnalul candidat; modificarea lui A îl deplasează în sus și în jos. Graficele mici arată densitatea de probabilitate a fiecărui eșantion, centrată pe valoarea candidat s<sub>A</sub>(t<sub>i</sub>).'},
+  {name: 'Exercițiul 3: întârzierea impulsului', sym: 'τ', unit: 'Întârziere', min: 0, max: 51, step: 1, init: 5, dg: 0,
+   sigmas: [['0.5', 0.5], ['1.5', 1.5], ['3', 3]], sgi: 1, N: 60, seed: 23, gen: true, steps: true,
+   make(ex) { const z = noise(ex.seed, ex.N); return z.map((v, n) => pulseAt(23, n) + ex.sg * v); },
+   s: (tau, n) => pulseAt(tau, n), xl: 'n',
+   task: 'Un impuls <b>p = [1 2 3 4 5 4 3 2 1]</b> ajunge după o întârziere necunoscută de τ eșantioane, în N = 60 de eșantioane cu zgomot (generate aici cu τ = 23). Linia turcoaz este impulsul întârziat cu τ candidat. Graficele mici arată densitatea de probabilitate a trei dintre eșantioane (încercuite), centrată pe valoarea candidat.'},
+  {name: 'Exercițiul 4: frecvență', sym: 'f', unit: 'Frecvență', min: 0, max: 0.1, step: 0.0005, init: 0.05, dg: 4,
+   sigmas: [['0.5', 0.5], ['√2', Math.SQRT2], ['4', 4]], sgi: 1, N: 100, seed: 11, gen: true, nsel: true,
+   make(ex) { const z = noise(ex.seed, ex.N); return z.map((v, n) => 4 * Math.sin(2 * Math.PI * 0.02 * n) + ex.sg * v); },
+   s: (f, n) => 4 * Math.sin(2 * Math.PI * f * n), xl: 'n',
+   task: 'Eșantioane r[n] = 4 sin(2π f n) + zgomot, n = 0 … N−1, generate aici cu f = 0.02. Amplitudinea 4 și σ sunt cunoscute; găsiți f. Linia turcoaz este sinusoida candidat. Graficele mici arată densitatea de probabilitate a trei dintre eșantioane (încercuite), centrată pe valoarea candidat 4 sin(2π f n).'}
+];
+EX.forEach(ex => {
+  ex.th = ex.init; ex.sg = ex.sigmas[ex.sgi][1]; ex.rows = [];
+  if (ex.gen) { ex.r = ex.make(ex); ex.t = ex.r.map((v, n) => n); }
+});
+
+/* plotting helpers */
+function frame(svg, xr, yr, xt, yt, xl, yl) {
+  const W = svg.clientWidth, H = svg.clientHeight, m = {l: 56, r: 16, t: 16, b: 46};
+  const X = x => m.l + (x - xr[0]) / (xr[1] - xr[0]) * (W - m.l - m.r);
+  const Y = y => H - m.b - (y - yr[0]) / (yr[1] - yr[0]) * (H - m.t - m.b);
+  const thin = W < 520 && xt.length > 5;
+  let g = '';
+  xt.forEach((t, i) => { if (thin && i % 2) return; g += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--rule)"/><text x="${X(t)}" y="${H - m.b + 20}" text-anchor="middle">${t}</text>`; });
+  yt.forEach(t => { g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${Y(t) + 5}" text-anchor="end">${t}</text>`; });
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${xl}</text>`;
+  g += `<text x="14" y="${(m.t + H - m.b) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(m.t + H - m.b) / 2})">${yl}</text>`;
+  return {X, Y, W, H, m, g};
+}
+const path = (pts, X, Y) => pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+const tag = (h, a, b) => `<text x="${h.W - h.m.r - 4}" y="${h.m.t + 14}" text-anchor="end" style="fill:var(--ink)">${a}</text><text x="${h.W - h.m.r - 4}" y="${h.m.t + 34}" text-anchor="end" style="fill:var(--ink)">${b}</text>`;
+
+function stats(ex) {
+  const w = ex.r.map((r, i) => gauss(r, ex.s(ex.th, ex.t[i]), ex.sg));
+  let lnL = 0, D = 0;
+  ex.r.forEach((r, i) => {
+    const e = r - ex.s(ex.th, ex.t[i]);
+    lnL += -Math.log(ex.sg * SQ2PI) - e * e / (2 * ex.sg * ex.sg);
+    D += e * e;
+  });
+  return {w, lnL, D};
+}
+/* axes for generated signals: symmetric, rounded to the tick step */
+function genAxes(ex) {
+  const N = ex.r.length, raw = Math.max(6, Math.max(...ex.r.map(Math.abs))), tk = raw > 10 ? 5 : raw > 6 ? 4 : 2;
+  const ymax = Math.ceil(raw / tk) * tk, step = N <= 20 ? 5 : N <= 100 ? 20 : 100;
+  const xt = [], yt = [];
+  for (let t = 0; t <= N; t += step) xt.push(t);
+  for (let t = -ymax; t <= ymax; t += tk) yt.push(t);
+  return {xr: [0, N], xt, yr: [-ymax, ymax], yt};
+}
+
+let cur = EX[0];
+function draw() {
+  const ex = cur, st = stats(ex), svg = $('main');
+  const ax = ex.gen ? genAxes(ex) : ex;
+  const f = frame(svg, ax.xr, ax.yr, ax.xt, ax.yt, ex.xl, 'valoare');
+  let g = f.g;
+  /* candidate signal */
+  const pts = [];
+  if (ex.steps) for (let n = 0; n < ex.r.length; n++) pts.push([n, ex.s(ex.th, n)]);
+  else {
+    const a = ax.xr[0], b = ex.gen ? ex.r.length - 1 : ax.xr[1], M = ex.gen ? Math.max(400, 8 * ex.r.length) : 50;
+    for (let k = 0; k <= M; k++) { const x = a + k * (b - a) / M; pts.push([x, ex.s(ex.th, x)]); }
+  }
+  if (!ex.gen) ex.r.forEach((r, i) => { const x = ex.t[i], y = ex.s(ex.th, x); g += `<line x1="${f.X(x) + 7}" x2="${f.X(x) + 7}" y1="${f.Y(r)}" y2="${f.Y(y)}" stroke="var(--ink)" stroke-dasharray="3 4"/>`; });
+  g += `<path d="${path(pts, f.X, f.Y)}" fill="none" stroke="var(--teal)" stroke-width="${ex.gen ? 2.5 : 3}"/>`;
+  /* samples */
+  let picks;
+  if (ex.gen) {
+    const rad = ex.r.length > 200 ? 2.5 : 4;
+    ex.r.forEach((r, n) => { g += `<circle cx="${f.X(n).toFixed(1)}" cy="${f.Y(r).toFixed(1)}" r="${rad}" fill="var(--claret)"/>`; });
+    picks = [0.15, 0.4, 0.65].map(p => Math.round(p * ex.r.length));
+    picks.forEach(n => { g += `<circle cx="${f.X(n)}" cy="${f.Y(ex.r[n])}" r="9" fill="none" stroke="var(--ink)" stroke-width="2"/>`; });
+  } else {
+    ex.r.forEach((r, i) => { const x = ex.t[i]; g += `<line x1="${f.X(x)}" x2="${f.X(x)}" y1="${f.Y(0)}" y2="${f.Y(r)}" stroke="var(--claret)" stroke-width="2"/><circle cx="${f.X(x)}" cy="${f.Y(r)}" r="6" fill="var(--claret)"/>`; });
+    picks = [0, 1, 2];
+  }
+  svg.innerHTML = g;
+  /* small plots: density w(x | theta) of single samples, centred on the candidate value, and its value at the measured sample */
+  const lo = ax.yr[0], hi = ax.yr[1], xt2 = [0, 1, 2, 3, 4].map(k => lo + k * (hi - lo) / 4);
+  picks.forEach((i, k) => {
+    const m = $('q' + (k + 1)), mu = ex.s(ex.th, ex.t[i]), r = ex.r[i], w = gauss(r, mu, ex.sg);
+    const h = frame(m, [lo, hi], [0, 0.85], xt2, [0, 0.4, 0.8], 'x', `w(x | ${ex.sym})`);
+    const p2 = []; for (let x = lo; x <= hi + 1e-9; x += (hi - lo) / 300) p2.push([x, gauss(x, mu, ex.sg)]);
+    const d = path(p2, h.X, h.Y);
+    let q = h.g;
+    q += `<path d="${d}L${h.X(hi)} ${h.Y(0)}L${h.X(lo)} ${h.Y(0)}Z" fill="var(--teal)" fill-opacity=".14"/><path d="${d}" fill="none" stroke="var(--teal)" stroke-width="2"/>`;
+    q += `<line x1="${h.X(r)}" x2="${h.X(r)}" y1="${h.Y(0)}" y2="${h.Y(w)}" stroke="var(--claret)" stroke-width="3"/><circle cx="${h.X(r)}" cy="${h.Y(w)}" r="5" fill="var(--claret)"/>`;
+    q += ex.gen ? tag(h, `n = ${i}, r = ${r.toFixed(2)}`, `w = ${fw(w)}`) : tag(h, `r${SUB[k]} = ${r}`, `w = ${fw(w)}`);
+    m.innerHTML = q;
+  });
+  /* readout: same layout in every exercise */
+  const S = ex.sym;
+  $('thVal').textContent = `${S} = ${ex.th.toFixed(ex.dg)}`;
+  $('out').innerHTML = (ex.gen ? '' : st.w.map((w, i) => `<dt>w(r${SUB[i]} | ${S})</dt><dd>${fw(w)}</dd>`).join(''))
+    + `<dt>L(${S} | r)</dt><dd class="big">${sciLn(st.lnL)}</dd><dt>ln L(${S} | r)</dt><dd>${st.lnL.toFixed(4)}</dd><dt>D(${S})</dt><dd>${st.D.toFixed(4)}</dd>`;
+}
+function showRows() {
+  $('rows').innerHTML = cur.rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('');
+}
+
+/* switching exercise: set up the controls for it */
+function select(k) {
+  cur = EX[k];
+  const ex = cur, th = $('th');
+  $('task').innerHTML = ex.task;
+  $('thLabel').textContent = `${ex.unit} candidat ${ex.sym}`;
+  th.min = ex.min; th.max = ex.max; th.step = ex.step; th.value = ex.th;
+  $('dn').textContent = '− ' + ex.step; $('up').textContent = '+ ' + ex.step;
+  $('sg').innerHTML = ex.sigmas.map((s, i) => `<option value="${i}"${s[1] === ex.sg ? ' selected' : ''}>${s[0]}</option>`).join('');
+  $('nBox').hidden = !ex.nsel; $('newNoise').hidden = !ex.gen;
+  if (ex.nsel) $('nSel').value = String(ex.N);
+  $('thHead').textContent = ex.sym;
+  document.querySelectorAll('#tabs a').forEach((a, i) => a.setAttribute('aria-current', i === k));
+  showRows(); draw();
+}
+const regen = () => { if (cur.gen) { cur.r = cur.make(cur); cur.t = cur.r.map((v, n) => n); } draw(); };
+
+$('tabs').innerHTML = EX.map((ex, i) => `<a href="#ex${i + 1}">${ex.name}</a>`).join('');
+$('th').addEventListener('input', () => { cur.th = +$('th').value; draw(); });
+const nudge = d => { const v = Math.round((cur.th + d * cur.step) / cur.step) * cur.step; cur.th = Math.min(cur.max, Math.max(cur.min, v)); $('th').value = cur.th; draw(); };
+$('dn').addEventListener('click', () => nudge(-1));
+$('up').addEventListener('click', () => nudge(1));
+$('sg').addEventListener('change', () => { cur.sg = cur.sigmas[+$('sg').value][1]; regen(); });
+$('nSel').addEventListener('change', () => { cur.N = +$('nSel').value; regen(); });
+$('newNoise').addEventListener('click', () => { cur.seed = (cur.seed * 48271) % 2147483647; regen(); });
+$('rec').addEventListener('click', () => {
+  const st = stats(cur), sgName = cur.sigmas.find(s => s[1] === cur.sg)[0];
+  cur.rows.push([String(cur.r.length), sgName, cur.th.toFixed(cur.dg), sciLn(st.lnL), st.D.toFixed(4)]);
+  showRows();
+});
+$('clr').addEventListener('click', () => { cur.rows = []; showRows(); });
+
+/* tabs on the hash: #ex1 ... #ex4 */
+function route() {
+  const k = /^#ex[1-4]$/.test(location.hash) ? +location.hash[3] - 1 : 0;
+  select(k);
+}
+window.addEventListener('hashchange', route);
+const ro = new ResizeObserver(() => draw());
+['main', 'q1', 'q2', 'q3'].forEach(id => ro.observe($(id)));
+route();
+}
+</script>
+</body>
+</html>
