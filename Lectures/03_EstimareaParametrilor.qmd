@@ -6,7 +6,7 @@
 
 ### Ce înseamnă "estimare"?
 
-- Un emițător transmite un semnal $s_\Theta(t)$ care depinde de parametru **necunoscut** $\Theta$
+- Un emițător transmite un semnal $s_\Theta(t)$ care depinde de un parametru **necunoscut** $\Theta$
 
 - Semnalul este afectat de zgomot, se recepționează
 	$$r(t) = s_\Theta(t) + zgomot$$
@@ -38,11 +38,11 @@
 
 	Se recepționează un semnal $r(t) = A + zgomot$, estimați-l pe $A$
 
-- La detecție: se alege între **două valori cunoscute** ale $A$:
+- La detecție: se alege între **două valori cunoscute** ale lui $A$:
 
    - de ex. $A$ poate fi 0 sau 5 (ipotezele $H_0$ și $H_1$)
 
-- La estimare: $A$ poate fi oricât => se alege între **o infinitate de opțiuni** ale $A$
+- La estimare: $A$ poate fi oricât => se alege între **o infinitate de opțiuni** ale lui $A$
 
    - $A$ poate fi orice valoare din $\mathbb{R}$, în general
 
@@ -82,8 +82,7 @@
 - Întregul vector de eșantioane $\vec{r}$ este o variabilă aleatoare N-dimensională
 ce depinde de $\Theta$ (și de zgomot)
 
-	- Are o distribuție N-dimensională ce depinde de $\Theta$
-	- Egală cu produsul tuturor $w_i(r_i | \Theta)$
+	- Dacă eșantioanele sunt independente, distribuția vectorului $\vec{r}$ este produsul distribuțiilor fiecărui eșantion:
 	$$w(\vec{r} | \Theta) = w_1(r_1 | \Theta) \cdot w_2(r_2 | \Theta) \cdot ... \cdot w_N(r_N | \Theta)$$
 
 
@@ -103,21 +102,21 @@ ce depinde de $\Theta$ (și de zgomot)
 		- caz mai general decât primul
 
 
-## II.2 Estimarea de plauzibilitate maximă (Maximum Likelihood)
+## III.2 Estimarea de plauzibilitate maximă (Maximum Likelihood)
 
 ### Estimarea tip Maximum Likelihood
 
 - Dacă nu se cunoaște vreo distribuție *a priori* se folosește metoda
 estimării de plauzibilitate maximă ("Maximum Likelihood", ML)
 
-- Se definește **plauzibilitatea** unui valori $\Theta$, dat fiind
+- Se definește **plauzibilitatea** unei valori $\Theta$, dat fiind
 vectorul de observații $\vec{r}$:
-	$$L(\Theta | \vec{r}) = w(\Theta | \vec{r})$$
+	$$L(\Theta | \vec{r}) = w( \vec{r} | \Theta)$$
 
 - $L(\Theta | \vec{r})$ reprezintă funcția de plauzibilitate
 
 - "Plauzibilitatea unei valori $\Theta$, date fiind măsurătorile $\vec{r}$ =
-  = probabilitatea de a se fi generat $\vec{r}$ dacă valoarea parametrului ar fi fost $\Theta$"
+  = cât de probabil este ca $\vec{r}$ să se fi generat dacă valoarea parametrului ar fi fost $\Theta$"
 
 - A se compara cu formula din Cap. 2, slide 20
 
@@ -130,9 +129,9 @@ vectorul de observații $\vec{r}$:
 Estimarea de plauzibilitate maximă (Maximum Likelihood, ML):
 
 - Estimatul $\hat{\Theta}_{ML}$ este
-**valoarea care maximizează plauzibilitatea, dat fiind valorile observate $\vec{r}$**
+**valoarea care maximizează plauzibilitatea, date fiind valorile observate $\vec{r}$**
 
-	- i.e. valoarea care maximizează $L(\Theta | \vec{r})$, adică maximizează
+	- adică valoarea care maximizează $L(\Theta | \vec{r})$, deci maximizează
 	$w(\vec{r} | \Theta)$
     $$\hat{\Theta}_{ML} = \arg\max_{\Theta} L(\Theta | \vec{r}) = \arg\max_{\Theta} w(\vec{r} | \Theta)$$
 
@@ -144,9 +143,9 @@ doar pe acel interval
 
 - Notații matematice generale
 
-	- $\arg\max_{x} f(x)$ = "valoarea $x$ are maximizează funcția f(x)"
+	- $\arg\max_{x} f(x)$ = "valoarea $x$ care maximizează funcția $f(x)$"
 
-	- $\max_{x} f(x)$ = "valoarea maximă a funcției f(x)"
+	- $\max_{x} f(x)$ = "valoarea maximă a funcției $f(x)$"
 
 ### Estimare vs decizie Maximum Likelihood
 
@@ -169,10 +168,10 @@ doar pe acel interval
 
 - Cum se rezolvă problema de maximizare?
 
-   - adică cum se găsește estimatul $\hat{\Theta}_{ML}$ care maximizează $L(\Theta | vec{r})$
+   - adică cum se găsește estimatul $\hat{\Theta}_{ML}$ care maximizează $L(\Theta \mid \vec{r})$
 
 - Maximul se găsește prin derivare și egalare cu 0
-	$$\frac{d L(\Theta | \vec{r})}{d\Theta} = 0$$
+	$$\frac{d L(\Theta \mid \vec{r})}{d\Theta} = 0$$
 
 - Se poate aplica **logaritmul natural** asupra funcției $L(\Theta | \vec{r})$
 înainte de derivare (funcția "log-likelihood")
@@ -184,7 +183,7 @@ Procedura de găsire a estimatului ML:
 
 1. Se găsește expresia funcției $$L(\Theta | \vec{r}) = w(\vec{r} | \Theta)$$
 
-1. Se pune condiția ca derivata lui $L(\Theta | \vec{r})$ sau a lui $\ln(\left(L(\Theta | \vec{r})\right)$ să fie 0
+1. Se pune condiția ca derivata lui $L(\Theta | \vec{r})$ sau a lui $\ln\left(L(\Theta | \vec{r})\right)$ să fie 0
 	$$\frac{d L(\Theta)}{d\Theta} = 0, \text{ sau }\frac{d \ln\left(L(\Theta)\right)}{d\Theta} = 0$$
 
 1. Se rezolvă ecuația, se găsește valoarea $\hat{\Theta}_{ML}$
@@ -211,12 +210,13 @@ Procedura de găsire a estimatului ML:
 
 ### Simulare numerică
 
-```{.python .cb.run session=plot}
+```{python}
+#| code-fold: true
 import matplotlib.pyplot as plt, numpy as np, math;
 mu = 0;
 sigma = 1;
 r = np.array([5, 7, 8, 6.1, 5.3])
-plt.stem(r, basefmt=" ", use_line_collection=True)
+plt.stem(r, basefmt=" ")
 plt.plot(np.mean(r) * np.ones(r.shape), color = 'red')
 plt.xlabel('Esantioane');
 plt.ylabel('Valori');
@@ -232,7 +232,7 @@ plt.close()
 
 - Estimare = aproximare a unei curbe
 
-    - se găsește cea mai bună potrivire a lui $s_\Theta(t)$ pri datele $\vec{r}$
+    - se găsește cea mai bună potrivire a lui $s_\Theta(t)$ prin datele $\vec{r}$
 
 - Din exemplul grafic anterior:
 
@@ -264,14 +264,14 @@ plt.close()
 
 - Logaritmul plauzibilității ("log-likelihood") este
 	$$\begin{split}
-	\ln\left(L(\Theta | \vec{r})\right) =& \underbrace{\ln\left(\frac{1}{\sigma \sqrt{2 \pi}}\right)}_{constant} - \frac{\sum(r_i - s_\Theta(t_i))^2}{2 \sigma^2}
+	\ln\left(L(\Theta | \vec{r})\right) =& \underbrace{N \ln\left(\frac{1}{\sigma \sqrt{2 \pi}}\right)}_{constant} - \frac{\sum(r_i - s_\Theta(t_i))^2}{2 \sigma^2}
 	\end{split}$$
 
 
 ### Semnal oarecare în AWGN
 
-- Maximul funcției = minimul exponentului
-	$$\hat{\Theta}_{ML} = \arg\max_{\Theta} L(\Theta | \vec{r}) = \arg\min \sum(r_i - s_\Theta(t_i))^2$$
+- Maximul funcției = minimul sumei de la exponent
+	$$\hat{\Theta}_{ML} = \arg\max_{\Theta} L(\Theta | \vec{r}) = \arg\min_{\Theta} \sum(r_i - s_\Theta(t_i))^2$$
 
 - Termenul $\sum(r_i - s_\Theta(t_i))^2$ este **distanța $d(\vec{r},s_\Theta)$ la pătrat**
 	$$d(\vec{r},s_\Theta) = \sqrt{\sum (r_i - s_\Theta(t_i))^2}$$
@@ -303,7 +303,7 @@ valoarea care face $s_\Theta(t_i)$
 - Relația e valabilă pentru orice fel de spații vectoriale
 
    - vectori cu N elemente, semnale continue, etc
-   - doar se înlocuiește definiția distanței Euclidiene
+   - doar se înlocuiește definiția distanței euclidiene
 
 
 ### Semnal oarecare în AWGN
@@ -328,8 +328,8 @@ Procedura pentru estimarea tip ML în zgomot AWGN:
 Estimarea frecvenței $f$ a unui semnal sinusoidal
 
 - Găsiți estimatul Maximum Likelihood pentru frecvența $f$
-a unui semnal $s_\Theta(t) = cos(2\pi f t_i)$, din 10 măsurători
- afectate de zgomot $r_i = cos(2\pi f t_i) + zgomot$ de valori $[...]$.
+a unui semnal $s_\Theta(t) = \cos(2\pi f t)$, din 10 măsurători
+ afectate de zgomot $r_i = \cos(2\pi f t_i) + zgomot$ de valori $[...]$.
  Zgomotul este AWGN $\mathcal{N}(\mu=0, \sigma^2)$.
 Momentele de eșantionare sunt $t_i = [0,1,2,3,4,5,6,7,8,9]$
 
@@ -339,7 +339,8 @@ Momentele de eșantionare sunt $t_i = [0,1,2,3,4,5,6,7,8,9]$
 
 Funcția de plauzibilitate este
 
-```{.python .cb.run session=plot}
+```{python}
+#| code-fold: true
 import matplotlib.pyplot as plt, numpy as np, math;
 np.random.seed(102)
 mu = 0;
@@ -350,9 +351,9 @@ r = np.cos(2 * math.pi * ftrue * n) + sigma*np.random.randn(20)
 
 # Log-likelihood function
 fvalues = np.linspace(0.04, 0.1, 100);
-L = np.zeros((1,500))
-L = [np.log(1./(sigma*math.sqrt(2*math.pi))) - (sum(r - np.cos(2 * math.pi * fvalue * n))**2)/2*sigma*sigma for fvalue in fvalues]
-fhat = np.amax(L)
+#L = [np.log(1./(sigma*math.sqrt(2*math.pi))) - (sum(r - np.cos(2 * math.pi * fvalue * n))**2)/2*sigma*sigma for fvalue in fvalues]
+N = len(n)
+L = [N*np.log(1/(sigma*math.sqrt(2*math.pi))) - np.sum((r - np.cos(2*math.pi*f*n))**2)/(2*sigma**2) for f in fvalues]
 plt.plot(fvalues,L)
 plt.savefig('fig/03_NumericalSim_CosineFreq_LogLik.png', transparent=True, bbox_inches='tight', dpi=300)
 plt.close()
@@ -362,7 +363,8 @@ plt.close()
 
 ### Simulare numerică
 
-```{.python .cb.run session=plot}
+```{python}
+#| code-fold: true
 import matplotlib.pyplot as plt, numpy as np, math;
 np.random.seed(102)
 mu = 0;
@@ -373,11 +375,10 @@ r = np.cos(2 * math.pi * ftrue * n) + sigma*np.random.randn(20)
 
 # Log-likelihood function
 fvalues = np.linspace(0.04, 1/10, 100);
-L = np.zeros((1,500))
 L = [np.log(1./(sigma*math.sqrt(2*math.pi))) - (sum(r - np.cos(2 * math.pi * fvalue * n))**2)/2*sigma*sigma for fvalue in fvalues]
 imax = np.argmax(L)
 fhat = fvalues[imax]
-plt.stem(n,r, basefmt="b", use_line_collection=True)
+plt.stem(n,r, basefmt="b")
 ntoplot = np.linspace(0,20,200)
 plt.plot(ntoplot, np.cos(2 * math.pi * fhat * ntoplot), color='red')
 plt.legend(('Cosinusul estimat','Esantioane'))
@@ -421,7 +422,7 @@ $$\begin{aligned}
 =& \arg\max_{\sigma} \left( -N \ln(\sigma \sqrt{2 \pi}) - \frac{\sum(r_i - \mu)^2}{2 \sigma^2} \right)\\
 \end{aligned}$$
 
-Derivăm și egalăm cu 0 pentru a obține minimul:
+Derivăm și egalăm cu 0 pentru a obține maximul:
 
 $$\begin{split}
 -N \frac{1}{\sigma \sqrt{2 \pi}} \sqrt{2 \pi} - \frac{\sum(r_i - \mu)^2}{2} (-2) \sigma^{-3} &= 0 \\
@@ -461,8 +462,8 @@ $$\begin{split}
   \hat{b}_{ML} &= \max(r_i)
   \end{aligned}$$
 
-- Intervalul trebuie să cuprindă toate valorile (altfel, probabilitatea ar fi 0),
-  dar nu trebuie să fie mai mare decât strict necesar (altfel, probabilitatea ar fi mai mică)
+- Intervalul trebuie să cuprindă toate valorile (altfel, plauzibilitatea ar fi 0),
+  dar nu trebuie să fie mai mare decât strict necesar (altfel, plauzibilitatea ar fi mai mică)
 
 ### Parametri multipli
 
@@ -475,7 +476,7 @@ $$\begin{split}
 
 	$$\bm{\Theta} = [\Theta_1, \Theta_2, ... \Theta_M]$$
 
-	- e.g. $\bm{\Theta} = [\Theta_1, \Theta_2, \Theta_3] =[A, f, \phi]$
+	- de ex. $\bm{\Theta} = [\Theta_1, \Theta_2, \Theta_3] =[A, f, \phi]$
 
 
 ### Parametri multipli
@@ -501,10 +502,11 @@ vom avea $M$ derivate
 
 - De obicei nu se pot găsi valorile optime prin formule directe
 
-- Se îmbunătățesc valorile în mod iterativ cu algoritmi tip  **coborâre după gradient**
-(Gradient Descent)
+- Se îmbunătățesc valorile în mod iterativ cu algoritmi tip **coborâre după gradient**
+(Gradient Descent sau Gradient Ascent)
 
-- Gradient Descent este o metodă generală de găsire a minimului (sau a maximului) unei funcții
+- Gradient Descent este o metodă generală de găsire a minimului unei funcții
+  (Ascent = găsirea maximului unei funcții)
 
 ### Coborâre după gradient (Gradient Descent)
 
@@ -523,9 +525,9 @@ vom avea $M$ derivate
     2. Se calculează derivatele $\frac{\partial L}{\partial \Theta_i^{(k)}}$ pentru toți $\Theta_i$ ("**Gradient**")
 
     3. Se actualizează toate valorile $\Theta_i$ prin scăderea derivatei  ("**Descent**"):
-        $$\Theta_i^{(k+1)} = \Theta_i^{(k)} - \mu \frac{\partial L}{\partial \Theta_i^{(k)}}$$
+        $$\Theta_i^{(k+1)} = \Theta_i^{(k)} - \alpha \frac{\partial L}{\partial \Theta_i^{(k)}}$$
        - sau, sub formă vectorială:
-        $$\bm{\Theta}^{(k+1)} = \bm{\Theta}^{k} - \mu \frac{\partial L}{\partial \bm{\Theta}^{(k)}}$$
+        $$\bm{\Theta}^{(k+1)} = \bm{\Theta}^{(k)} - \alpha \frac{\partial L}{\partial \bm{\Theta}^{(k)}}$$
 
 3. Până la îndeplinirea unui criteriu de terminare (de ex. parametrii nu se mai modifică mult)
 
@@ -535,14 +537,14 @@ vom avea $M$ derivate
 - În fiecare punct, derivata ne spune în ce direcție să mergem
 
 - Pentru găsirea minimului unei funcții, se scade derivata (coborâre după gradient)
-  $$\Theta^{(k+1)} = \Theta^{(k)} - \mu \frac{\partial L}{\partial \Theta^{(k)}}$$
+  $$\Theta^{(k+1)} = \Theta^{(k)} - \alpha \frac{\partial L}{\partial \Theta^{(k)}}$$
 
 - Pentru găsirea maximului unei funcții, se adună derivata (urcare după gradient)
-  $$\Theta^{(k+1)} = \Theta^{(k)} + \mu \frac{\partial L}{\partial \Theta^{(k)}}$$
+  $$\Theta^{(k+1)} = \Theta^{(k)} + \alpha \frac{\partial L}{\partial \Theta^{(k)}}$$
 
-- Parametrul $\mu$ se numește **rată de învățare** (learning rate) și se alege empiric, la o valoare mică
+- Parametrul $\alpha$ se numește **rată de învățare** (learning rate) și se alege empiric, la o valoare mică
 
-- GD depinde de valoarea inițială, și poate ajunge la minimul local, nu global
+- GD depinde de valoarea inițială și poate ajunge într-un minim local, nu cel global
 
 - Alte explicații la tablă
 
@@ -570,7 +572,7 @@ vom avea $M$ derivate
 - Un estimator $\hat{\Theta}$ este **o variabilă aleatoare**
 
    - poate avea diverse valori, pentru că se calculează pe baza eșantioanelor recepționate, care depind de zgomot
-   - exemplu: se repetă aceeași estimare pe calculatoare diferite => valori estimate ușor diferite
+   - exemplu: se repetă aceeași estimare pe alte eșantioane (altă realizare a zgomotului) => valori estimate ușor diferite
 
 - Fiind o variabilă aleatoare, se pot defini:
 
@@ -596,7 +598,7 @@ vom avea $M$ derivate
 
 ### Deplasarea unui estimator
 
-- Exemplu: semnal constant A, zgomot Gaussian (cu media 0), estimatorul de plauzibilitate maximă este $\hat{A}_{ML} = \frac{1}{N}\sum_i r_i$
+- Exemplu: semnal constant A, zgomot gaussian (cu media 0), estimatorul de plauzibilitate maximă este $\hat{A}_{ML} = \frac{1}{N}\sum_i r_i$
 
 - Atunci:
 $$\begin{split}
@@ -629,10 +631,10 @@ E \left\{ \hat{A}_{ML} \right\} =& \frac{1}{N}E \left\{ \sum_i r_i \right\} \\
 
 ### Estimatorul nedeplasat al varianței
 
-- Estimatorul ML al varianței este deplasat, și **subestimează** varianța reală a distribuției cu un factor (N-1)/N
+- Estimatorul ML al varianței este deplasat și **subestimează** varianța reală a distribuției cu un factor (N-1)/N
 
 - Pentru a obține un estimator nedeplasat al varianței, se folosește formula:
-  $$\hat{\sigma}_{ML}^2 = \frac{1}{N-1} \sum_{i=1}^N (r_i - \hat{\mu}_{ML})^2$$
+  $$\hat{\sigma}^2 = \frac{1}{N-1} \sum_{i=1}^N (r_i - \hat{\mu}_{ML})^2$$
 
 - Diferența: se împarte la $N-1$ în loc de $N$
 
@@ -645,12 +647,12 @@ E \left\{ \hat{A}_{ML} \right\} =& \frac{1}{N}E \left\{ \sum_i r_i \right\} \\
    - aceasta e definiția varianței $\sigma^2$ în general
 
 - Dacă un estimator are **varianța** mare, valoarea estimată poate fi departe de cea reală,
-chiar daca estimatorul este nedeplasat
+chiar dacă estimatorul este nedeplasat
 
 - De obicei se preferă estimatori cu **varianță mică**, tolerându-se o eventuală mică deplasare
 
 
-## II.3 Estimare Bayesiană
+## III.3 Estimare Bayesiană
 
 ### Estimare Bayesiană
 
@@ -670,7 +672,7 @@ chiar daca estimatorul este nedeplasat
 
 ### Estimare Bayesiană
 
-- Se definește **distribuția *a posteriori* ** a lui $\Theta$,
+- Se definește **distribuția *a posteriori*** a lui $\Theta$,
 date fiind observațiile $\vec{r}$, folosind **regula lui Bayes**:
 
 	$$w(\Theta | \vec{r}) = \frac{w(\vec{r} | \Theta) \cdot w(\Theta)}{w(\vec{r})}$$
@@ -690,7 +692,7 @@ date fiind observațiile $\vec{r}$, folosind **regula lui Bayes**:
 Comentarii:
 
 - La estimarea ML, avem doar termenul $w(\vec{r} | \Theta)$.
-  Acesta este o funcție de $\Theta$, dar nu e chiar distribuția de probabilitate lui $\Theta$.
+  Acesta este o funcție de $\Theta$, dar nu e chiar distribuția de probabilitate a lui $\Theta$.
   E doar o mărime pe care vrem să o maximizăm.
 
 - Estimarea Bayesiană folosește însă chiar distribuția de probabilitate a lui $\Theta$, $w(\Theta | \vec{r})$,
@@ -720,7 +722,7 @@ Comentarii:
 
 - Presupunem că se știe de dinainte o distribuție a lui $\Theta$, $w(\Theta)$
 
-   - adică, știm de dinainte care e probabilitatea de a fi a anume valoare sau alta, sau un anume interval interzis etc.
+   - adică, știm de dinainte care e probabilitatea de a fi o anume valoare sau alta, sau un anume interval interzis etc.
    - se numește distribuția *a priori*, adică "de dinainte de a avea observațiile"
 
 - Care este efectul ei? Estimarea va fi "trasă" puțin înspre valorile preferate de distribuția *a priori*
@@ -734,7 +736,7 @@ Comentarii:
 - Cunoaștem distribuția *a posteriori* $w(\Theta | \vec{r})$.
 Care este valoarea estimată?
 
-- Se poate alege valoarea care are probabilitate maximă
+- Se poate alege valoarea care are densitatea de probabilitate maximă
 
 - Estimatorul **Maximum A Posteriori (MAP)** este
 	$$\hat{\Theta}_{MAP} = \arg\max_\Theta w(\Theta | \vec{r}) = \arg\max_\Theta w(\vec{r} | \Theta) \cdot w(\Theta)$$
@@ -757,7 +759,7 @@ Exemplu: Imagine
 - Estimatorul ML este un caz particular de MAP pentru $w(\Theta)$ constant
 
    - $w(\Theta)$ = constant înseamnă că toate valorile lui $\Theta$ sunt *a priori* echiprobabile
-   - i.e. nu avem extra informații despre valoarea lui $\Theta$
+   - adică nu avem informații suplimentare despre valoarea lui $\Theta$
 
 ### Relația cu detecția semnalelor
 
@@ -766,7 +768,7 @@ $\frac{w(r | H_1)}{w(r | H_0)} \grtlessH \frac{P(H_0)}{P(H_1)}$
 
 - Se poate rescrie ca $w(r | H_1)\cdot P(H_1) \grtlessH w(r | H_0) P(H_0)$
 
-   - adică se alege ipoteza pentru care $w(r | H_i)\cdot P(H_i)$este mai mare
+   - adică se alege ipoteza pentru care $w(r | H_i)\cdot P(H_i)$ este mai mare
 
 - **Criteriul de decizie MPE**: se alege ipoteza care maximizează $w(r | H_i)\cdot P(H_i)$
 
@@ -780,7 +782,7 @@ $\frac{w(r | H_1)}{w(r | H_0)} \grtlessH \frac{P(H_0)}{P(H_1)}$
 
 ### Funcția de cost
 
-- Vrem s găsim un echivalent și pentru criteriul MR
+- Vrem să găsim un echivalent și pentru criteriul MR
 
 - Avem nevoie de un echivalent pentru costurile $C_{ij}$
 
@@ -801,8 +803,8 @@ $\frac{w(r | H_1)}{w(r | H_0)} \grtlessH \frac{P(H_0)}{P(H_1)}$
 		$$C(\epsilon) = \epsilon^2 = \left( \hat{\Theta} - \Theta \right)^2$$
    - Uniformă:
 		$$C(\epsilon) = \begin{cases}
-		0, \text{ if } |\epsilon| = |\hat{\Theta} - \Theta | \leq E \\
-		1, \text{ if } |\epsilon| = |\hat{\Theta} - \Theta | > E \\
+		0, \text{ dacă } |\epsilon| = |\hat{\Theta} - \Theta | \leq E \\
+		1, \text{ dacă } |\epsilon| = |\hat{\Theta} - \Theta | > E \\
 		\end{cases}$$
    - Liniară:
 		$$C(\epsilon) = |\epsilon| = | \hat{\Theta} - \Theta |$$
@@ -816,42 +818,42 @@ $\frac{w(r | H_1)}{w(r | H_0)} \grtlessH \frac{P(H_0)}{P(H_1)}$
     - la detecție aveam doar 4 valori: $C_{00}$, $C_{01}$, $C_{10}$, $C_{11}$
 	- aici avem un cost pentru fiecare eroare posibilă $\epsilon$
 
-- Funcția de cost dictează ce valoarea alegem din distribuția $w(\Theta | \vec{r})$
+- Funcția de cost dictează ce valoare alegem din distribuția $w(\Theta | \vec{r})$
 
 ### Importanța funcției de cost
 
 - Fie distribuția *a posteriori* următoare:
 
-![Asymmetrical posterior distribution](img/UnbalancedPosterior.png){height=35%}
+![Distribuție *a posteriori* asimetrică](img/UnbalancedPosterior.png){height=35%}
 
 - Care este estimatorul MAP?
 
 - Dar dacă avem funcția de cost următoare:
   - dacă estimarea $\hat{\Theta}$ este < valoarea reală $\Theta$, te costă 1000 dolari
-  - dacă estimarea $\hat{\Theta}$ este > valoarea reală $\Theta$, platești 1 dolar
-  - schimbăm valoarea estimată ? :)
+  - dacă estimarea $\hat{\Theta}$ este > valoarea reală $\Theta$, plătești 1 dolar
+  - schimbăm valoarea estimată? :)
 
 ### Importanța funcției de cost
 
-- Funcția de cost este cea care impune alegerea unei anume valori estimate $\hat{\Theta}$ de pe distribuția valorilor posibile
+- Funcția de cost este cea care impune alegerea unei anume valori estimate $\hat{\Theta}$ din distribuția valorilor posibile
 
 - Valoarea cea mai probabilă nu este întotdeauna cea mai bună!
 
-- Valoarea cea mai bună este cea care minimizează costul (adică, valoarea medie ("expected value") a costului, întrucât acesta poate fi unoeri mai mic, alteori mai mare)
+- Valoarea cea mai bună este cea care minimizează costul, adică valoarea medie ("expected value") a costului, întrucât acesta poate fi uneori mai mic, alteori mai mare.
 
 ### Riscul Bayesian
 
-- Distribuția *a posteriori* $w(\Theta | \vec{r})$ dă probabilitatea fiecărei valori $\Theta$
+- Distribuția *a posteriori* $w(\Theta | \vec{r})$ dă densitatea de probabilitate a fiecărei valori $\Theta$
 de a fi cea corectă
 
 - Alegerea unui estimat $\hat{\Theta}$ implică o anume eroare $\epsilon$
 
 - Eroarea de estimare are un anumit cost $C(\epsilon) = C(\hat{\Theta} - \Theta)$
 
-- **Riscul** = costul mediu în raport cu toate valorile posibile ale $\Theta$ = integrala din $C(\epsilon$) $\times$ probabilitatea:
+- **Riscul** = costul mediu în raport cu toate valorile posibile ale lui $\Theta$ = integrala din $C(\epsilon)$ $\times$ probabilitatea:
 	$$R = \int_{-\infty}^\infty C(\hat{\Theta} - \Theta) w(\Theta | \vec{r}) d\Theta$$
 
-### The Bayesian risk
+### Riscul bayesian
 
 - Alegem valoarea $\hat{\Theta}$ care **minimizează costul mediu $R$**
   $$\hat{\Theta} = \arg\min_{\hat{\Theta}} \int_{-\infty}^\infty C(\hat{\Theta} - \Theta) w(\Theta | \vec{r}) d\Theta$$
@@ -870,7 +872,7 @@ de a fi cea corectă
 	$$\frac{dR}{d\hat{\Theta}} = 2 \int_{-\infty}^\infty (\hat{\Theta} - \Theta) w(\Theta | \vec{r}) d\Theta = 0$$
 
 - Echivalent cu
-	$$\hat{\Theta} \underbrace{\int_{-\infty}^\infty w(\Theta | \vec{r})}_1 d\Theta = \int_{-\infty}^\infty \Theta w(\Theta | \vec{r}) d\Theta$$
+	$$\hat{\Theta} \underbrace{\int_{-\infty}^\infty w(\Theta \mid \vec{r})\, d\Theta}_1 = \int_{-\infty}^\infty \Theta w(\Theta | \vec{r}) d\Theta$$
 
 - Estimatorul de **eroare pătratică medie minimă (EPMM) ("Minimum Mean Squared Error, MMSE")**:
 	$$\hat{\Theta}_{EPMM} = \int_{-\infty}^\infty \Theta \cdot w(\Theta | \vec{r}) d\Theta$$
@@ -884,15 +886,15 @@ de a fi cea corectă
     - EPMM = "Eroare Pătratică Medie Minimă"
 	- valoarea medie = sumă (integrală) din fiecare $\Theta$ ori probabilitatea sa $w(\Theta | \vec{r})$
 
-- Estimatprul EPMM se obține din distribuția *a posteriori* $w(\Theta | \vec{r})$,
+- Estimatorul EPMM se obține din distribuția *a posteriori* $w(\Theta | \vec{r})$,
 considerând funcția de cost pătratică
 
 ### Estimatorul MAP
 
 - Dacă funcția de cost este uniformă
 	$$C(\epsilon) = \begin{cases}
-	0, \text{ if } |\epsilon| = |\hat{\Theta} - \Theta | \leq E \\
-	1, \text{ if } |\epsilon| = |\hat{\Theta} - \Theta | > E \\
+	0, \text{ dacă } |\epsilon| = |\hat{\Theta} - \Theta | \leq E \\
+	1, \text{ dacă } |\epsilon| = |\hat{\Theta} - \Theta | > E \\
 	\end{cases}$$
 
 - Știm că $\Theta = \hat{\Theta} - \epsilon$
@@ -908,10 +910,10 @@ considerând funcția de cost pătratică
 - Pentru minimizarea $R$, trebuie să maximizăm $\int_{\hat{\Theta}-E}^{\hat{\Theta}+E} w(\Theta | \vec{r}) d\Theta$,
 integrala din jurul punctului $\hat{\Theta}$
 
-- Pentru $E$ foarte mic, funcția $w(\Theta | \vec{r})$ este aproximativ constantă, deci se va alege punctul unde funcția este maximă
+- Pentru $E$ foarte mic, funcția $w(\Theta | \vec{r})$ este aproximativ constantă în jurul punctului $\hat{\Theta}$, deci se va alege punctul unde funcția este maximă
 
 - **Estimatorul Maximum A Posteriori (MAP)** = valoarea $\hat{\Theta}$ care maximizează $w(\Theta | \vec{r})$
-	$$\hat{\Theta}_{MAP} = \arg\max_\Theta w(\Theta | \vec{r}) = \arg\max\Theta w(\vec{r} | \Theta) \cdot w(\Theta)$$
+	$$\hat{\Theta}_{MAP} = \arg\max_\Theta w(\Theta | \vec{r}) = \arg\max_\Theta w(\vec{r} | \Theta) \cdot w(\Theta)$$
 
 
 ### Interpretare
@@ -920,16 +922,16 @@ integrala din jurul punctului $\hat{\Theta}$
 
 - Estimatorul EPMM: $\hat{\Theta}$ = valoarea medie a distribuției *a posteriori*
 
-![Estimatorul MAP vs EPMM(MMSE)](img/MAPvsMMSE.png){#id .class width=60%}
+![Estimatorul MAP vs EPMM (MMSE)](img/MAPvsMMSE.png){width=60%}
 
-*[image from https://allenlu2007.wordpress.com]*
+*[sursa imaginii: https://allenlu2007.wordpress.com]*
 
 
-### Relația între estim. MAP and EPMM
+### Relația între estim. MAP și EPMM
 
 - Estimatorul MAP = minimizează costul mediu, folosind funcția de cost uniformă
 
-	- ca le detecție: criteriul MPE = criteriul MR când costurile sunt la fel
+	- ca la detecție: criteriul MPE = criteriul MR când costurile sunt la fel
 
 - Estimatorul EPMM = minimizează costul mediu, folosind funcția de cost pătratică
 
@@ -964,7 +966,7 @@ Exercițiu: valoare constantă, 1 măsurătoare, zgomot Gaussian $\sigma$ diferi
 
 - Ca în cazul estimării de plauzibilitate maximă, funcția de plauzibilitate este:
 $$\begin{split}
-w(\vec{r} | \Theta) =&  \frac{1}{\sigma \sqrt{2 \pi}} e^{- \frac{\sum(r_i - s_\Theta(t_i))^2}{2 \sigma^2}}
+w(\vec{r} | \Theta) =& \left( \frac{1}{\sigma \sqrt{2 \pi}} \right)^N e^{- \frac{\sum(r_i - s_\Theta(t_i))^2}{2 \sigma^2}}
 \end{split}$$
 
 - Dar acum aceasta **se înmulțește cu $w(\Theta)$**
@@ -1016,7 +1018,7 @@ face ca semnalul adevărat să fie apropiat de eșantioanele recepționate $\vec
 - Aplicații
 
    - reducerea zgomotului din semnale
-   - restaurarea semnalelor (parți lipsă din imagini, imagini *blurate* etc)
+   - restaurarea semnalelor (părți lipsă din imagini, imagini *blurate* etc.)
    - compresia semnalelor -->
 
 
@@ -1028,9 +1030,9 @@ face ca semnalul adevărat să fie apropiat de eșantioanele recepționate $\vec
   - Se fac măsurători succesive ale poziției obiectului
   - Se estimează poziția obiectului la fiecare măsurătoare nouă
 
-La fiecare măsuratoare nouă, avem două distribuții ale poziției:
+La fiecare măsurătoare nouă, avem două distribuții ale poziției:
 
-  - cea dată de măsurătoare respectivă, $w(r | \Theta)$ ("likelihood"   )
+  - cea dată de măsurătoarea respectivă, $w(r | \Theta)$ ("likelihood")
   - cea **prezisă** pe baza poziției și vitezei de data trecută, $w(\Theta)$ ("prior")
   - ambele presupuse a fi Gaussiene, caracterizate doar prin medie și varianță
 
@@ -1043,7 +1045,7 @@ Cele două se combină prin regula lui Bayes => o distribuție mai precisă $w(\
 
 ![Estimarea poziției cu filtru Kalman [^1]](img/Kalman_example_1.png){width=80%}
 
-[^1]: Image source: https://www.lancaster.ac.uk/stor-i-student-sites/jack-trainer/how-nasa-used-the-kalman-filter-in-the-apollo-program/
+[^1]: Sursa imaginii: https://www.lancaster.ac.uk/stor-i-student-sites/jack-trainer/how-nasa-used-the-kalman-filter-in-the-apollo-program/
 
 ### Filtru Kalman pentru estimarea poziției unui obiect în mișcare
 
@@ -1064,7 +1066,7 @@ Etape:
   1. La pasul $k$, se cunoaște distribuția stării $s^k$
   2. Se prezice distribuția stării la pasul $k+1$ ("prior distribution")
   3. Se face o măsurătoare a poziției $z^{k+1}$ ("likelihood")
-  4. Se calculează noua distribuție a stării ("posterior distibution"), pe baza regulii lui Bayes, înmulțindu-le
+  4. Se calculează noua distribuție a stării ("posterior distribution"), pe baza regulii lui Bayes, înmulțindu-le
   5. Media acestei distribuții este estimatul stării (poziției și vitezei) la pasul $k+1$ (estimare EPMM)
 
 ### Filtru Kalman pentru estimarea poziției unui obiect în mișcare
