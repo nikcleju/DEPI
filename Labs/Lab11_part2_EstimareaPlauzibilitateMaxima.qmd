@@ -1,0 +1,71 @@
+---
+title: "Estimarea de plauzibilitate maximă, partea a 2-a"
+subtitle: "Laboratorul 11, partea a 2-a (online), DEPI"
+
+format:
+  html:
+    html-math-method: katex
+  pdf: default
+  ipynb: default
+
+toc: false
+number-depth: 2
+number-sections: true
+
+jupyter: python3
+execute:
+  freeze: true
+  eval: false
+
+---
+
+# Obiectiv
+
+Finalizarea Laboratorului 11 acasă: rezolvarea **Exercițiilor 3, 4 și 5** din fișa
+Laboratorului 11 (`Lab11_EstimareaPlauzibilitateMaxima`) și încărcarea pe Moodle a unui
+singur raport, cu codul, rezultatele, capturile de ecran și răspunsurile.
+
+Lucrarea este individuală: fiecare student încarcă propriul raport.
+
+**În Săptămâna 14 (ultimul laborator) veți susține un quiz din Exercițiile 3, 4 și 5.**
+Quiz-ul verifică dacă puteți rezolva singuri aceste cerințe.
+
+# Desfășurare
+
+- Conținutul teoretic a fost discutat în Lucrarea precedentă (Lab 11), recitiți-l;
+  Exercițiile 1 și 2 au fost rezolvate deja la laboratorul precedent; refolosiți codul de căutare pe grilă de acolo.
+- Folosiți Matlab, pe calculatorul propriu sau MATLAB Online.
+- Folosiți Pagina interactivă `Lab11_PlauzibilitateInteractiv.html`, aflată lângă fișa de laborator,
+  deschisă într-un browser web (filele *Exercițiul 3* și *Exercițiul 4*).
+- Cerințele "pe hârtie" se pot discuta în 1-2 fraze, unde e cazul.
+
+# Livrabil
+
+
+- Faceți un  PDF în care puneți codul cu rezolvările exercițiilor
+- Respectați numerotarea exercițiilor și a punctelor din lucrarea de laborator. 
+- Încărcați **un singur fișier PDF** pe Moodle, în câmpul dedicat, înainte de data următorului laborator (să zicem, înainte de 7 Ianuarie).
+- Denumiți-l `Lab11_partea2_Nume_Prenume.pdf`.
+  Verificați că se pot citi capturile de ecran și fotografiile.
+
+# Dovada lucrului propriu
+
+1. **Numele vostru sa apara in fiecare în fiecare screenshot**, de exemplu in cod, sau intr-un Notepad deschis in Windows, sau in coltul din dreapta sus la Matlab Online
+
+2. **Faceți capturi de ecran ale întregii ferestre Matlab**, în care să se vadă codul, figura
+   și rezultatele din Command Window. Nu decupați doar figura.
+   Pentru pagina interactivă, captura trebuie să arate valoarea cursorului.
+
+3. Exercițiile 3 și 4 folosesc zgomot aleator, deci graficele și valorile voastre sunt proprii.
+   Nu trebuie să fie valori identice cu ale unui coleg.
+
+
+# Ce trebuie să conțină raportul
+
+
+## Exercițiul 3: întârzierea unui impuls
+
+## Exercițiul 4: frecvența unei sinusoide
+
+## Exercițiul 5: zgomot uniform
+
